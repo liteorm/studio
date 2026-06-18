@@ -3,3 +3,9 @@
 *.db-wal
 .env*
 !.env.example
+
+# Local-dev workspace: resolves the sibling ../liteorm checkout (machine-specific
+# paths). The committed go.mod files are publishable on their own. Recreate with
+# `just workspace`.
+go.work
+go.work.sum
