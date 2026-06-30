@@ -4,6 +4,12 @@
 .env*
 !.env.example
 
+# Compiled demo binaries (go build output, named after the demo's directory).
+/cmd/studio-demo/studio-demo
+/cmd/studio-demo-mysql/studio-demo-mysql
+/cmd/studio-demo-postgres/studio-demo-postgres
+/cmd/studio-demo-mssql/studio-demo-mssql
+
 # Local-dev workspace: resolves the sibling ../liteorm checkout (machine-specific
 # paths). The committed go.mod files are publishable on their own. Recreate with
 # `just workspace`.

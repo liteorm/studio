@@ -38,6 +38,10 @@ gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8
 gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+liteorm.org v0.13.0 h1:Ekjo7AmPbz7ZVVwLgY3COL3pHS1UJCldexoV/+WeFrQ=
+liteorm.org v0.13.0/go.mod h1:Tnu4gqWI9LoTeB10nFXKOCe9bnJyXRVGzOmMj5Exy+s=
+liteorm.org/dialect/postgres v0.13.0 h1:uZ7dbMgQSsxLYaTDKvzmLKRq3Jg3I1xj6kUa8rP+1Ro=
+liteorm.org/dialect/postgres v0.13.0/go.mod h1:pJqPpyPFcgEeeiDJ8fD4aNe2FMdo12wmuuehevvhLyQ=
 lukechampine.com/adiantum v1.1.1 h1:4fp6gTxWCqpEbLy40ExiYDDED3oUNWx5cTqBCtPdZqA=
 lukechampine.com/adiantum v1.1.1/go.mod h1:LrAYVnTYLnUtE/yMp5bQr0HstAf060YUF8nM0B6+rUw=
 modernc.org/libc v1.72.3 h1:ZnDF4tXn4NBXFutMMQC4vtbTFSXhhKzR73fv0beZEAU=

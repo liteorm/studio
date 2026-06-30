@@ -8,9 +8,9 @@ go 1.25.0
 
 require (
 	github.com/anthropics/anthropic-sdk-go v1.50.2
-	liteorm.org v0.8.0
-	liteorm.org/dialect/sqlite v0.8.0
-	liteorm.org/studio v0.8.0
+	liteorm.org v0.13.0
+	liteorm.org/dialect/sqlite v0.13.0
+	liteorm.org/studio v0.13.0
 )
 
 require (

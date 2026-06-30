@@ -6,9 +6,9 @@ module liteorm.org/studio/cmd/studio-demo-postgres
 go 1.25.0
 
 require (
-	liteorm.org v0.8.0
-	liteorm.org/dialect/postgres v0.8.0
-	liteorm.org/studio v0.8.0
+	liteorm.org v0.13.0
+	liteorm.org/dialect/postgres v0.13.0
+	liteorm.org/studio v0.13.0
 )
 
 require (
