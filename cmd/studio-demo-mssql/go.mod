@@ -8,7 +8,7 @@ go 1.26.0
 require (
 	liteorm.org v0.15.0
 	liteorm.org/dialect/mssql v0.15.0
-	liteorm.org/studio v0.13.0
+	liteorm.org/studio v0.15.0
 )
 
 require (

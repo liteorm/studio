@@ -9,7 +9,7 @@ require (
 	github.com/go-sql-driver/mysql v1.11.0
 	liteorm.org v0.15.0
 	liteorm.org/dialect/mysql v0.15.0
-	liteorm.org/studio v0.13.0
+	liteorm.org/studio v0.15.0
 )
 
 require (
