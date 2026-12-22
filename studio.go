@@ -8,7 +8,7 @@
 //
 // Mount it and wrap it with your own auth:
 //
-//	db, _ := sqlite.Open("app.db")
+//	db, _ := sqlite.Open(ctx, "app.db")
 //	http.Handle("/studio/", http.StripPrefix("/studio", studio.Handler(db,
 //		studio.WithModels(&User{}, &Post{}))))
 //
@@ -132,6 +132,8 @@ func Handler(db *liteorm.DB, opts ...Option) http.Handler {
 	mux.HandleFunc("GET /api/export", s.handleExport)
 	if !cfg.DisableSQL {
 		mux.HandleFunc("POST /api/raw", s.handleRaw)
+		// EXPLAIN QUERY PLAN a statement without running it (read-only, safe).
+		mux.HandleFunc("POST /api/explain", s.handleExplain)
 	}
 	// Config probe so the UI can hide write/SQL affordances it isn't allowed to use.
 	mux.HandleFunc("GET /api/config", func(w http.ResponseWriter, r *http.Request) {

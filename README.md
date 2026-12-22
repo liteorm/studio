@@ -20,13 +20,14 @@ It works on **every backend LiteORM supports** — SQLite, Postgres, MySQL, SQL 
 
 ```go
 import (
+	"context"
 	"net/http"
 
 	"liteorm.org/dialect/sqlite"
 	"liteorm.org/studio"
 )
 
-db, _ := sqlite.Open("app.db")
+db, _ := sqlite.Open(context.Background(), "app.db")
 defer db.Close()
 
 // Mount anywhere; wrap with your own auth.

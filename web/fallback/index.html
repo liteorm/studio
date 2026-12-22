@@ -49,6 +49,7 @@
     <div class="sql" id="sqlBar" style="display:none">
       <input id="sqlInput" placeholder="SELECT * FROM ... (read-only queries)" />
       <button class="btn" id="runSql">Run</button>
+      <button class="btn" id="explainSql">Explain</button>
     </div>
     <div class="wrap"><div id="grid"></div></div>
     <footer>
@@ -133,6 +134,14 @@ document.getElementById("runSql").onclick = async () => {
     document.getElementById("curTable").textContent = "SQL result";
     document.getElementById("rowMeta").textContent = `${res.rowCount} row(s)`;
     renderGrid(res, grid);
+  } catch(e) { grid.innerHTML = `<div class="err">${e.message}</div>`; }
+};
+document.getElementById("explainSql").onclick = async () => {
+  const grid = document.getElementById("grid");
+  try { const res = await api("explain", { sql: document.getElementById("sqlInput").value });
+    document.getElementById("curTable").textContent = "Query plan";
+    document.getElementById("rowMeta").textContent = "";
+    grid.innerHTML = `<pre style="padding:14px;margin:0;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${res.text.replace(/</g,"&lt;")}</pre>`;
   } catch(e) { grid.innerHTML = `<div class="err">${e.message}</div>`; }
 };
 

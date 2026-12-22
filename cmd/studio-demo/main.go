@@ -37,7 +37,7 @@ func main() {
 	ctx := context.Background()
 	loadDotenv(".env") // local convenience; real env vars win, missing file is fine
 
-	db, err := sqlite.Open(env("STUDIO_DEMO_DB", "studio-demo.db"))
+	db, err := sqlite.Open(ctx, env("STUDIO_DEMO_DB", "studio-demo.db"))
 	if err != nil {
 		log.Fatal(err)
 	}

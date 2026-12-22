@@ -15,3 +15,7 @@
 # `just workspace`.
 go.work
 go.work.sum
+
+# Local GOWORK overlay for building against an unreleased gosqlite (machine paths).
+go.work.dev
+go.work.dev.sum

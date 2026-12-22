@@ -36,7 +36,7 @@ func (sPost) TableName() string { return "posts" }
 
 func setup(t *testing.T, opts ...studio.Option) http.Handler {
 	t.Helper()
-	db, err := sqlite.Open(":memory:")
+	db, err := sqlite.Open(t.Context(), ":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestIntrospect(t *testing.T) {
 // registered, the studio still surfaces primary keys and foreign-key navigation
 // from the live catalog alone (the "plug into an existing database" path).
 func TestCatalogForeignKeys(t *testing.T) {
-	db, err := sqlite.Open(":memory:")
+	db, err := sqlite.Open(t.Context(), ":memory:")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -446,6 +446,16 @@ func TestFallbackContract(t *testing.T) {
 		if _, ok := raw[k]; !ok {
 			t.Errorf("raw missing %q (fallback SQL result reads it)", k)
 		}
+	}
+
+	// POST api/explain -> text (the fallback Explain button renders it).
+	mustRef(t, src, "explain")
+	code, plan := post(t, h, "/api/explain", map[string]any{"sql": "SELECT 1"})
+	if code != 200 {
+		t.Fatalf("explain %d: %v", code, plan)
+	}
+	if _, ok := plan["text"]; !ok {
+		t.Error(`explain missing "text" (fallback Explain button renders it)`)
 	}
 }
 

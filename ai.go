@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"strings"
+
+	"liteorm.org"
 )
 
 // AIRequest is one natural-language request from the studio's AI features. Task
@@ -13,6 +16,11 @@ import (
 type AIRequest struct {
 	Prompt string `json:"prompt"`
 	Task   string `json:"task"`
+	// SQL is the statement under analysis, when the caller supplies one (e.g. the
+	// "query-insights" task). When present, the studio grounds the request with
+	// the statement's real EXPLAIN QUERY PLAN before calling the AIFunc — schema
+	// and index names only, never row data. Empty for tasks without a statement.
+	SQL string `json:"sql,omitempty"`
 }
 
 // AIFunc answers an AIRequest by calling an LLM and returning its text. The
@@ -32,6 +40,14 @@ func (s *server) handleAI(w http.ResponseWriter, r *http.Request) {
 	if err := decodeJSON(r, &req); err != nil {
 		writeErr(w, http.StatusBadRequest, err)
 		return
+	}
+	// Ground statement-analysis requests with the real query plan when a
+	// statement is supplied — best-effort, so a plan error never fails the
+	// request (the AIFunc still runs on the original prompt).
+	if sql := strings.TrimSpace(req.SQL); sql != "" {
+		if plan, err := liteorm.ExplainPlan(r.Context(), s.db, sql); err == nil {
+			req.Prompt += "\n\nEXPLAIN QUERY PLAN:\n" + plan.String()
+		}
 	}
 	text, err := s.cfg.AI(r.Context(), req)
 	if err != nil {

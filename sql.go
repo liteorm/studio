@@ -153,7 +153,7 @@ func editorDialect(name string) string {
 // client's data problem (400); everything else is 500.
 func statusFor(err error) int {
 	switch {
-	case errors.Is(err, liteorm.ErrUniqueViolation),
+	case errors.Is(err, liteorm.ErrUnique),
 		errors.Is(err, liteorm.ErrForeignKey),
 		errors.Is(err, liteorm.ErrNotNull),
 		errors.Is(err, liteorm.ErrCheck):
