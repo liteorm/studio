@@ -26,6 +26,65 @@ build:
 test:
     go test ./...
 
+# Run every demo module's tests. The MySQL / Postgres / SQL Server demo tests SKIP
+# (not fail) when their database is unreachable — start them with `just db-up`.
+# Each test's PASS/SKIP line is printed so a skipped backend is visible.
+test-demos:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for d in cmd/studio-demo cmd/studio-demo-mysql cmd/studio-demo-postgres cmd/studio-demo-mssql; do
+        echo "== $d"
+        go -C "$d" test -count=1 -v ./... | grep -E '^(--- |ok|FAIL|\?)|Skip|not reachable' || true
+        go -C "$d" test -count=1 ./... >/dev/null   # authoritative exit status
+    done
+
+# Everything: the library suite, the read-only build, and all demos.
+test-all: test test-demos
+    go test -count=1 -tags studio_readonly ./...
+
+# Start the demo databases the live demo tests expect (MySQL :13306, Postgres
+# :15432, SQL Server :11433 — credentials match the tests' default DSNs) and wait
+# until each is ready. A port that already accepts connections is reused as-is.
+# SQL Server runs as Azure SQL Edge, the multi-arch image that also starts on ARM.
+db-up:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker info >/dev/null 2>&1 || { echo "Docker daemon not reachable — start Docker first."; exit 1; }
+    up() { (exec 3<>/dev/tcp/127.0.0.1/"$1") 2>/dev/null; }
+    wait_tcp() {
+        for _ in $(seq 1 240); do up "$2" && { echo "  $1 ready on :$2"; return 0; }; sleep 0.5; done
+        echo "  $1 TIMEOUT on :$2"; return 1
+    }
+    # SQL Server accepts TCP before it can log in; wait for its ready log line.
+    wait_mssql() {
+        for _ in $(seq 1 240); do
+            docker logs studio-mssql 2>&1 | grep -qi "SQL Server is now ready for client connections" && { echo "  mssql ready on :11433"; return 0; }
+            docker ps --filter name=studio-mssql --filter status=running -q | grep -q . || { echo "  mssql container exited:"; docker logs studio-mssql 2>&1 | tail -4; return 1; }
+            sleep 1
+        done
+        echo "  mssql TIMEOUT"; return 1
+    }
+    if up 15432; then echo "  postgres already up on :15432"; else
+        docker rm -f studio-pg >/dev/null 2>&1 || true
+        docker run -d --name studio-pg -e POSTGRES_PASSWORD=pw -p 15432:5432 postgres:16 >/dev/null
+        wait_tcp postgres 15432
+    fi
+    if up 13306; then echo "  mysql already up on :13306"; else
+        docker rm -f studio-mysql >/dev/null 2>&1 || true
+        docker run -d --name studio-mysql -e MYSQL_ROOT_PASSWORD=pw -p 13306:3306 mysql:8 >/dev/null
+        wait_tcp mysql 13306
+    fi
+    if up 11433; then echo "  mssql already up on :11433"; else
+        docker rm -f studio-mssql >/dev/null 2>&1 || true
+        docker run -d --name studio-mssql -e ACCEPT_EULA=1 -e 'MSSQL_SA_PASSWORD=Password123!' -p 11433:1433 mcr.microsoft.com/azure-sql-edge:latest >/dev/null
+        wait_mssql || true   # don't block the other demos if SQL Server can't start here
+    fi
+
+# Remove the containers db-up started (databases it found already running are left alone).
+db-down:
+    @docker rm -f studio-pg studio-mysql studio-mssql >/dev/null 2>&1 || true
+    @echo "studio db containers removed"
+
 # NOTE: the frontend bundle is committed to web/dist and embedded by the Go module
 # (see web/README.md). This repo ships the committed web/dist + web/fallback —
 # there is no UI build step here.
